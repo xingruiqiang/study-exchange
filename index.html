@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>同学学习交流站</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&family=ZCOOL+XiaoWei&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #f5f0e8;
+      --card: #fffdf7;
+      --accent: #c8874a;
+      --accent2: #7a9e7e;
+      --text: #3d2e1e;
+      --muted: #8b7355;
+      --border: #e0d5c3;
+      --shadow: rgba(61,46,30,0.12);
+      --pin-red: #e05555;
+      --pin-blue: #5588cc;
+      --pin-green: #55aa55;
+    }
+
+    body {
+      font-family: 'Noto Serif SC', serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Paper texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 60px 20px 40px;
+      position: relative;
+    }
+
+    header::after {
+      content: '';
+      display: block;
+      width: 120px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      margin: 20px auto 0;
+    }
+
+    .chinese-title {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      color: var(--accent);
+      letter-spacing: 8px;
+      text-shadow: 2px 2px 0 rgba(200,135,74,0.15);
+    }
+
+    .subtitle {
+      font-family: 'ZCOOL XiaoWei', serif;
+      font-size: 1rem;
+      color: var(--muted);
+      margin-top: 10px;
+      letter-spacing: 4px;
+    }
+
+    .tagline {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 6px 24px;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+    }
+
+    /* ── Module Tabs ── */
+    .module-nav {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 0 auto 50px;
+      max-width: 600px;
+      padding: 0 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 16px 24px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      border-radius: 16px;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.05rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tab-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent) 0%, #d4a574 100%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .tab-btn.active {
+      border-color: var(--accent);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(200,135,74,0.25);
+    }
+
+    .tab-btn:not(.active):hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px var(--shadow);
+    }
+
+    .tab-btn .tab-emoji {
+      font-size: 1.4rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .tab-btn .tab-label {
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    /* ── Sections ── */
+    .section { display: none; padding: 0 20px 60px; }
+    .section.active { display: block; }
+
+    /* ── Add Form ── */
+    .add-form {
+      max-width: 680px;
+      margin: 0 auto 50px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 4px 24px var(--shadow);
+      position: relative;
+    }
+
+    .add-form::before {
+      content: '📌';
+      position: absolute;
+      top: -14px;
+      left: 28px;
+      font-size: 1.5rem;
+      background: var(--card);
+      padding: 0 8px;
+      border-radius: 8px;
+    }
+
+    .form-title {
+      font-family: 'ZCOOL XiaoWei', serif;
+      font-size: 1.2rem;
+      color: var(--accent);
+      margin-bottom: 24px;
+      letter-spacing: 3px;
+      text-align: center;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .form-input, .form-textarea {
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-family: 'Noto Serif SC', serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: border-color 0.3s, box-shadow 0.3s;
+      outline: none;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(200,135,74,0.15);
+    }
+
+    .form-textarea { resize: vertical; min-height: 80px; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent) 0%, #c8874a 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 8px;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(200,135,74,0.35);
+    }
+
+    .submit-btn:active { transform: translateY(0); }
+
+    /* ── Empty State ── */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 1.5rem;
+      letter-spacing: 4px;
+    }
+
+    .empty-state span {
+      font-size: 0.85rem;
+      opacity: 0.6;
+    }
+
+    /* ── Photo Grid ── */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 28px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .photo-card {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 4px 20px var(--shadow);
+      transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+      position: relative;
+      animation: cardIn 0.5s cubic-bezier(0.4,0,0.2,1) both;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-6px) rotate(1deg);
+      box-shadow: 0 16px 40px rgba(200,135,74,0.2);
+    }
+
+    .photo-thumb {
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(135deg, #f0e6d3, #e8dcc8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photo-thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.08));
+    }
+
+    .photo-body {
+      padding: 20px;
+    }
+
+    .photo-title {
+      font-family: 'ZCOOL XiaoWei', serif;
+      font-size: 1.05rem;
+      color: var(--text);
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      line-height: 1.5;
+    }
+
+    .photo-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .photo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, var(--accent), #d4a574);
+      color: white;
+      border-radius: 20px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: all 0.3s;
+    }
+
+    .photo-link:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(200,135,74,0.35);
+    }
+
+    .photo-pin {
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.6rem;
+      z-index: 2;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+    }
+
+    .card-delete {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      border: none;
+      cursor: pointer;
+      font-size: 0.75rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .photo-card:hover .card-delete { opacity: 1; }
+
+    /* ── Notes List ── */
+    .notes-list {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: 0 4px 20px var(--shadow);
+      transition: all 0.3s;
+      position: relative;
+      animation: cardIn 0.5s cubic-bezier(0.4,0,0.2,1) both;
+    }
+
+    .note-card:hover {
+      transform: translateX(6px);
+      border-color: var(--accent2);
+      box-shadow: 0 8px 30px rgba(122,158,126,0.2);
+    }
+
+    .note-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 16px;
+      bottom: 16px;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--accent2);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .note-card:hover::before { opacity: 1; }
+
+    .note-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .note-title {
+      font-family: 'ZCOOL XiaoWei', serif;
+      font-size: 1.15rem;
+      color: var(--text);
+      letter-spacing: 1px;
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .note-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      padding-top: 4px;
+    }
+
+    .note-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent2);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 6px 14px;
+      border: 1.5px solid var(--accent2);
+      border-radius: 20px;
+      transition: all 0.3s;
+    }
+
+    .note-link:hover {
+      background: var(--accent2);
+      color: white;
+      transform: scale(1.03);
+    }
+
+    /* ── Animations ── */
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* ── Floating decorations ── */
+    .floater {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.5rem;
+      opacity: 0.08;
+      animation: float 6s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    .floater-1 { top: 15%; left: 5%; animation-delay: 0s; }
+    .floater-2 { top: 40%; right: 4%; animation-delay: 1.5s; }
+    .floater-3 { bottom: 20%; left: 8%; animation-delay: 3s; }
+    .floater-4 { bottom: 30%; right: 6%; animation-delay: 4.5s; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      opacity: 0.6;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .module-nav { gap: 10px; }
+      .tab-btn { padding: 12px 8px; }
+      .photo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="floater floater-1">📷</div>
+  <div class="floater floater-2">📝</div>
+  <div class="floater floater-3">✏️</div>
+  <div class="floater floater-4">🎓</div>
+
+  <header>
+    <h1 class="chinese-title">同学学习交流站</h1>
+    <p class="subtitle">CLASS STUDY EXCHANGE</p>
+    <span class="tagline">📚 照片墙 · 课堂笔记 · 记录每一刻</span>
+  </header>
+
+  <!-- Module Tabs -->
+  <nav class="module-nav">
+    <button class="tab-btn active" data-tab="photos">
+      <span class="tab-emoji">📷</span>
+      <span class="tab-label">照片墙</span>
+    </button>
+    <button class="tab-btn" data-tab="notes">
+      <span class="tab-emoji">📝</span>
+      <span class="tab-label">课堂笔记</span>
+    </button>
+  </nav>
+
+  <!-- Photos Section -->
+  <section id="photos" class="section active">
+    <div class="add-form">
+      <div class="form-title">＋ 添加照片</div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">标题</label>
+          <input class="form-input" id="photo-title" type="text" placeholder="例如：3月30日合影">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">链接地址</label>
+          <input class="form-input" id="photo-link" type="url" placeholder="https://...">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">备注（可选）</label>
+          <input class="form-input" id="photo-note" type="text" placeholder="简短备注，如：班级春游">
+        </div>
+      </div>
+      <button class="submit-btn" onclick="addPhoto()">发布到照片墙</button>
+    </div>
+
+    <div class="photo-grid" id="photo-grid"></div>
+    <div class="empty-state" id="photo-empty">
+      <div class="empty-icon">📷</div>
+      <p>还没有照片</p>
+      <span>添加第一张照片吧！</span>
+    </div>
+  </section>
+
+  <!-- Notes Section -->
+  <section id="notes" class="section">
+    <div class="add-form">
+      <div class="form-title">＋ 添加笔记</div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">笔记标题</label>
+          <input class="form-input" id="note-title" type="text" placeholder="例如：高等数学第三章重点">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">链接地址</label>
+          <input class="form-input" id="note-link" type="url" placeholder="https://...">
+        </div>
+      </div>
+      <button class="submit-btn" onclick="addNote()">发布到笔记区</button>
+    </div>
+
+    <div class="notes-list" id="notes-list"></div>
+    <div class="empty-state" id="note-empty">
+      <div class="empty-icon">📝</div>
+      <p>还没有笔记</p>
+      <span>添加第一篇笔记吧！</span>
+    </div>
+  </section>
+
+  <footer>同学学习交流站 · 记录成长每一刻</footer>
+
+  <script>
+    // ── Data Storage ──
+    const STORAGE_KEYS = {
+      photos: 'study_exchange_photos',
+      notes: 'study_exchange_notes'
+    };
+
+    const pinEmojis = ['📌','🔴','🔵','🟢','🟡','🟠','⭐','🌟'];
+
+    function getData(key) {
+      try { return JSON.parse(localStorage.getItem(key)) || []; }
+      catch { return []; }
+    }
+
+    function saveData(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    // ── Render Photos ──
+    function renderPhotos() {
+      const photos = getData(STORAGE_KEYS.photos);
+      const grid = document.getElementById('photo-grid');
+      const empty = document.getElementById('photo-empty');
+      grid.innerHTML = '';
+
+      if (photos.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      photos.slice().reverse().forEach((p, i) => {
+        const pin = pinEmojis[i % pinEmojis.length];
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        card.style.animationDelay = (i * 0.08) + 's';
+
+        const thumbEmoji = getThumbEmoji(p.note || p.title);
+
+        card.innerHTML = `
+          <button class="card-delete" onclick="deleteItem('${STORAGE_KEYS.photos}','${p.id}',renderPhotos)" title="删除">✕</button>
+          <div class="photo-pin">${pin}</div>
+          <div class="photo-thumb">${thumbEmoji}</div>
+          <div class="photo-body">
+            <div class="photo-title">${escHtml(p.title)}</div>
+            <div class="photo-meta">${p.note ? '📝 ' + escHtml(p.note) + ' · ' : ''}${formatDate(p.date)}</div>
+            <a class="photo-link" href="${escHtml(p.link)}" target="_blank" rel="noopener">
+              🔗 查看照片
+            </a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ── Render Notes ──
+    function renderNotes() {
+      const notes = getData(STORAGE_KEYS.notes);
+      const list = document.getElementById('notes-list');
+      const empty = document.getElementById('note-empty');
+      list.innerHTML = '';
+
+      if (notes.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      notes.slice().reverse().forEach((n, i) => {
+        const card = document.createElement('div');
+        card.className = 'note-card';
+        card.style.animationDelay = (i * 0.08) + 's';
+
+        card.innerHTML = `
+          <div class="note-header">
+            <div class="note-title">${escHtml(n.title)}</div>
+            <div>
+              <button onclick="deleteItem('${STORAGE_KEYS.notes}','${n.id}',renderNotes)" style="background:none;border:none;cursor:pointer;font-size:1rem;opacity:0.4;transition:opacity 0.2s;padding:4px;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.4">✕</button>
+              <div class="note-date">${formatDate(n.date)}</div>
+            </div>
+          </div>
+          <a class="note-link" href="${escHtml(n.link)}" target="_blank" rel="noopener">
+            📎 打开笔记链接
+          </a>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // ── Add Photo ──
+    function addPhoto() {
+      const title = document.getElementById('photo-title').value.trim();
+      const link = document.getElementById('photo-link').value.trim();
+      const note = document.getElementById('photo-note').value.trim();
+
+      if (!title) return alert('请输入照片标题');
+      if (!link) return alert('请输入链接地址');
+
+      const photos = getData(STORAGE_KEYS.photos);
+      photos.push({ id: Date.now().toString(), title, link, note, date: new Date().toISOString() });
+      saveData(STORAGE_KEYS.photos, photos);
+
+      document.getElementById('photo-title').value = '';
+      document.getElementById('photo-link').value = '';
+      document.getElementById('photo-note').value = '';
+
+      renderPhotos();
+    }
+
+    // ── Add Note ──
+    function addNote() {
+      const title = document.getElementById('note-title').value.trim();
+      const link = document.getElementById('note-link').value.trim();
+
+      if (!title) return alert('请输入笔记标题');
+      if (!link) return alert('请输入链接地址');
+
+      const notes = getData(STORAGE_KEYS.notes);
+      notes.push({ id: Date.now().toString(), title, link, date: new Date().toISOString() });
+      saveData(STORAGE_KEYS.notes, notes);
+
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-link').value = '';
+
+      renderNotes();
+    }
+
+    // ── Delete ──
+    function deleteItem(key, id, renderFn) {
+      if (!confirm('确定要删除吗？')) return;
+      const data = getData(key).filter(x => x.id !== id);
+      saveData(key, data);
+      renderFn();
+    }
+
+    // ── Utilities ──
+    function escHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+    }
+
+    function getThumbEmoji(text) {
+      const t = text.toLowerCase();
+      if (t.includes('合影') || t.includes('合照') || t.includes('毕业') || t.includes('班级')) return '👥';
+      if (t.includes('春游') || t.includes('旅游') || t.includes('户外')) return '🌿';
+      if (t.includes('运动会') || t.includes('体育')) return '🏃';
+      if (t.includes('晚会') || t.includes('联欢') || t.includes('元旦')) return '🎉';
+      if (t.includes('比赛') || t.includes('竞赛')) return '🏆';
+      if (t.includes('实验室') || t.includes('实验')) return '🔬';
+      if (t.includes('图书馆') || t.includes('自习')) return '📚';
+      return '📷';
+    }
+
+    // ── Tab Navigation ──
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ── Init ──
+    renderPhotos();
+    renderNotes();
+  </script>
+</body>
+</html>
