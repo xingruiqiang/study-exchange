@@ -766,7 +766,67 @@
       });
     });
 
+    // ── Preset Data (injected once) ──
+    function initPresetData() {
+      const PRESET_FLAG = 'study_exchange_preset_v1';
+      if (localStorage.getItem(PRESET_FLAG)) return; // already seeded
+
+      const presetPhotos = [
+        {
+          id: 'preset_photo_1',
+          title: '合影 12月份',
+          link: 'https://live.photoplus.cn/live/97314823?accessFrom=live&userType=null&state=STATE',
+          note: '班级合影',
+          date: '2025-12-01T08:00:00.000Z'
+        },
+        {
+          id: 'preset_photo_2',
+          title: '合影 2026年1月份',
+          link: 'https://live.photoplus.cn/live/1396911?shareAlbumId=undefined#/photolist',
+          note: '班级合影',
+          date: '2026-01-01T08:00:00.000Z'
+        },
+        {
+          id: 'preset_photo_3',
+          title: '合影 2026年3月份',
+          link: 'https://live.photoplus.cn/live/3166502?accessFrom=qrcode&userType=null&state=STATE',
+          note: '班级合影',
+          date: '2026-03-01T08:00:00.000Z'
+        }
+      ];
+
+      const presetNotes = [
+        {
+          id: 'preset_note_1',
+          title: '飞雪笔记 12月14日',
+          link: 'https://biji.iflyink.com/xbew-webserver/recordPage.action?shareId=597f9bcedb5c47018e69a68f4a0373e3',
+          date: '2025-12-14T08:00:00.000Z'
+        }
+      ];
+
+      // Merge with existing (don't overwrite user data)
+      const existingPhotos = getData(STORAGE_KEYS.photos);
+      const existingNotes = getData(STORAGE_KEYS.notes);
+
+      const existingPhotoIds = new Set(existingPhotos.map(p => p.id));
+      const existingNoteIds = new Set(existingNotes.map(n => n.id));
+
+      const mergedPhotos = [
+        ...existingPhotos,
+        ...presetPhotos.filter(p => !existingPhotoIds.has(p.id))
+      ];
+      const mergedNotes = [
+        ...existingNotes,
+        ...presetNotes.filter(n => !existingNoteIds.has(n.id))
+      ];
+
+      saveData(STORAGE_KEYS.photos, mergedPhotos);
+      saveData(STORAGE_KEYS.notes, mergedNotes);
+      localStorage.setItem(PRESET_FLAG, '1');
+    }
+
     // ── Init ──
+    initPresetData();
     renderPhotos();
     renderNotes();
   </script>
